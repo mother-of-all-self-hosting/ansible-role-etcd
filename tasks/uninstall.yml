@@ -42,6 +42,7 @@
               {{ etcd_container_network }}
           register: etcd_network_deletion_result
           changed_when: etcd_container_network in etcd_network_deletion_result.stdout
+          failed_when: etcd_network_deletion_result.rc != 0 and 'not found' not in etcd_network_deletion_result.stderr
 
     - name: Ensure etcd path does not exist
       ansible.builtin.file:
