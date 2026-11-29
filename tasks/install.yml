@@ -106,7 +106,7 @@
         etcd_support_files_result.changed | default(false)
         or etcd_auth_provisioning_script_result.changed | default(false)
         or etcd_auth_provisioning_script_deletion_result.changed | default(false)
-        or etcd_systemd_service_result.changed | default(false)
         or etcd_container_image_pull_result_ansible_module.changed | default(false)
         or etcd_container_image_pull_result_command.changed | default(false)
+        or etcd_systemd_service_result.changed | default(false)
       }}
