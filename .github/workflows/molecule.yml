@@ -50,6 +50,8 @@ jobs:
           - distro: ubuntu2604
             scenario: default
           - distro: ubuntu2604
+            scenario: default-stale-container
+          - distro: ubuntu2604
             scenario: migration
       fail-fast: false
 

@@ -49,6 +49,10 @@ Currently there are two testing scenarios available.
 
 Tests a standard etcd installation: that etcd serves, that it keeps its data where the role's variables say it should, that the role's post-start provisioning has turned authentication on, and that the running server is the version `defaults/main.yml` pins.
 
+### `default-stale-container`
+
+Tests that etcd is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `migration`
 
 Seeds a data directory with the container image this role ran until its `v3.6.4-9` release (`bitnamilegacy/etcd`), in the layout that image's entrypoint script used, and then installs the role over it. It asserts that the resulting etcd is the same cluster, still holding the data and credentials it was seeded with, rather than a new empty one bootstrapped beside them.

@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
+# SPDX-FileCopyrightText: 2026 spatterlight
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+    force: true
+driver:
+  name: docker
+platforms:
+  - name: etcd-${MOLECULE_DISTRO:-ubuntu2604}-default
+    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2604}-ansible:latest"
+    command: ${MOLECULE_DOCKER_COMMAND:-""}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      # Docker inside the instance stores images via containerd. Its storage
+      # cannot use overlay on top of the instance's own overlay filesystem, so a
+      # volume puts it on a real filesystem.
+      - /var/lib/containerd
+    # Remove volumes along with the instance, so that local runs do not leave
+    # gigabytes behind.
+    keep_volumes: false
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: ../default/prepare.yml
+    converge: ../default/converge.yml
+  config_options:
+    defaults:
+      callback_result_format: yaml
+  inventory:
+    group_vars:
+      all:
+        # Helper variables
+        etcd_debug_service_enabled: false
+        etcd_restarts_check_enabled: true
+
+        # Variables for etcd
+        etcd_uid: 1000
+        etcd_gid: 1000
+        etcd_container_client_communication_bind_port: 2379
+
+        # Deliberately not the role's default path, so that verification
+        # finding etcd's storage below it proves the role honours the setting
+        # rather than that a hardcoded path happens to work. Both are spelled
+        # out because `etcd_data_path` is derived from `etcd_base_path`
+        # through Jinja, which verification cannot resolve on its own.
+        etcd_base_path: /etcd-molecule-default
+        etcd_data_path: /etcd-molecule-default/data
+
+        # Verification asserts that unauthenticated clients are turned away,
+        # which only tests anything when authentication is actually required.
+        # This also exercises the branch of the role which provisions etcd's
+        # root user and turns authentication on after the service starts.
+        etcd_auth_provisioning_allow_none_authentication: false
+        etcd_auth_provisioning_password: molecule-passwordmolecule-passwordmolecule-passwordmolecule-passwordmole
+
+        # A distinctive member name, so that verification can prove this
+        # role-set value travels through env.j2 into the running process
+        # rather than merely landing in a file on disk.
+        etcd_environment_variable_etcd_name: molecule-etcd-member
+  env:
+    # Workaround for https://github.com/ansible/molecule/issues/4391
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:~/.ansible/roles
+verifier:
+  name: ansible
