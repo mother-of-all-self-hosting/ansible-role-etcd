@@ -70,7 +70,7 @@ ExecStartPost={{ devture_systemd_docker_base_host_command_sh }} {{ etcd_auth_pro
 TimeoutStartSec={{ (etcd_auth_provisioning_timeout_seconds | int) + 30 }}
 {% endif %}
 
-ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ devture_systemd_docker_base_container_stop_grace_time_seconds }} {{ etcd_identifier }} 2>/dev/null || true'
+ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ etcd_container_stop_grace_time_seconds }} {{ etcd_identifier }} 2>/dev/null || true'
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} rm {{ etcd_identifier }} 2>/dev/null || true'
 
 Restart=always
