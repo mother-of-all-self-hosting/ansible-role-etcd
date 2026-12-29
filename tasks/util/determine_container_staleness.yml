@@ -58,6 +58,7 @@
       register: etcd_container_staleness_file_stat_results
       loop:
         - "{{ etcd_base_path }}/env"
+        - "{{ etcd_auth_provisioning_script_path }}"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ etcd_identifier }}.service"
 
 - name: Determine whether etcd container is stale
